@@ -86,18 +86,18 @@ function logo(file: string, x: number, y: number, size: number): Art {
 function project(file: string, title: string, about: string, link: string, side: "left" | "right", size: Size) {
   const large = size === "large";
   const [width, height] = large ? [846, 290] : [380, 374];
-  const left = large ? (side === "left" ? 326 : 44) : 24;
+  const left = large ? (side === "left" ? 306 : 44) : 24;
   const style = { size: large ? 16 : 15 };
   const leading = large ? 26 : 24.5;
-  const lines = wrap(about, large ? 44 : 35);
-  const top = large ? 100 : 196;
+  const lines = wrap(about, large ? 39 : 35);
+  const top = large ? 92 : 196;
   const last = top + 42 + lines.length * leading + 12;
   const words =
     fill("#fff", text(title, left, top, { size: large ? 36 : 32, tracking: -0.025 })) +
     fill("#cdcdcd", paragraph(lines, left + 1, top + 42, leading, style)) +
     fill(mint, text(link, left + 1, last, style)) +
     fill(mint, text("→", left + 1 + textWidth(`${link} `, style), last, style), ' class="go"');
-  const tile = large ? logo(file, side === "left" ? 64 : 572, 40, 210) : logo(file, 24, 28, 112);
+  const tile = large ? logo(file, side === "left" ? 44 : 592, 40, 210) : logo(file, 24, 28, 112);
   save(`${file}-${size}`, title, width, height, large ? [left - 8, left + 450] : undefined, [tile, nudge, { body: words }]);
 }
 
