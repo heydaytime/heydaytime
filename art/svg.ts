@@ -11,6 +11,8 @@ type Style = { size: number; weight?: keyof typeof fonts; tracking?: number };
 
 /** GitHub blocks fonts inside SVG images, so every letter is drawn as a shape. */
 export function text(words: string, x: number, y: number, { size, weight = "regular", tracking = 0 }: Style) {
+  const missing = [...words].filter((char) => !fonts[weight].hasChar(char));
+  if (missing.length > 0) throw new Error(`Space Mono cannot draw ${missing.join(" ")} in "${words}"`);
   return [...words]
     .map((char, i) => (char === " " ? "" : fonts[weight].getPath(char, x + i * size * (advance + tracking), y, size).toPathData(2)))
     .join("");
