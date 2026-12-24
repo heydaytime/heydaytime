@@ -1,0 +1,11 @@
+{
+  "name": "heydaytime-profile",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node art/build.ts"
+  },
+  "dependencies": {
+    "opentype.js": "1.3.4"
+  }
+}
