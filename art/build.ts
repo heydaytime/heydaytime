@@ -1,8 +1,5 @@
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 
-import { camera } from "./camera.ts";
-import { globe } from "./globe.ts";
-import { heist } from "./heist.ts";
 import { hole } from "./hole.ts";
 import { mint, paragraph, randomFrom, round, text, textWidth, wrap } from "./svg.ts";
 
@@ -46,7 +43,7 @@ function save(name: string, title: string, width: number, height: number, words:
   const [top, left, right] = (["top", "left", "right"] as const).map((corner) => (corners.includes(corner) ? r : 0));
   const edge = `M0 ${top}Q0 0 ${top} 0H${width - top}Q${width} 0 ${width} ${top}V${height - right}Q${width} ${height} ${width - right} ${height}H${left}Q0 ${height} 0 ${height - left}Z`;
   const [clip, attribute] = corners.length ? [`<clipPath id="edge"><path d="${edge}"/></clipPath>`, ' clip-path="url(#edge)"'] : ["", ""];
-  const still = "@media(prefers-reduced-motion:reduce){*{animation:none!important}.still{opacity:1;visibility:visible}}";
+  const still = "@media(prefers-reduced-motion:reduce){*{animation:none!important}}";
   writeFileSync(
     new URL(`${name}.svg`, out),
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}"><title>${title}</title><style>${join("css")}${still}</style><defs>${clip}${join("defs")}</defs><g${attribute}><path d="M-9-9H${width + 9}V${height + 9}H-9z"/>${join("body")}</g></svg>\n`,
@@ -58,24 +55,13 @@ const nudge = { css: ".go{animation:go 2.4s ease-in-out infinite}@keyframes go{0
 
 function hero(size: Size) {
   const large = size === "large";
-  const [width, height] = large ? [846, 416] : [380, 630];
+  const [width, height] = large ? [846, 392] : [380, 600];
   const left = large ? 44 : 24;
   const name = { size: large ? 58 : 46, tracking: -0.025 };
-  const baseline = large ? 132 : 104;
-  const nameEnd = left + textWidth("mihir belose", name) + name.size * 0.025;
-  const home = { x: nameEnd + name.size * 0.19, y: baseline - name.size * 0.075 };
-  const center = large ? { x: 648, y: 236, r: 158 } : { x: 190, y: 510, r: 112 };
-  const noteSize = large ? 12.5 : 11.5;
-  const robbery = heist({
-    width,
-    home,
-    dot: name.size * 0.075,
-    note: { x: home.x - 27 * noteSize * 0.612 + 4, y: baseline - name.size * 1.12, size: noteSize },
-    robot: large ? 1 : 0.86,
-    orbit: { x: center.x, y: center.y, rx: center.r * (large ? 1.04 : 1.25), ry: center.r * (large ? 1.02 : 0.95) },
-  });
+  const baseline = large ? 112 : 82;
+  const center = large ? { x: 648, y: 196, r: 158 } : { x: 190, y: 478, r: 112 };
   const lines = wrap("Most of my best projects started with “Why am I still doing this by hand?” The rest started because I was too curious to leave something alone.", large ? 40 : 35);
-  const body = large ? { size: 16, leading: 26, y: 216 } : { size: 15, leading: 24.5, y: 180 };
+  const body = large ? { size: 16, leading: 26, y: 196 } : { size: 15, leading: 24.5, y: 158 };
   const pill = { x: left, y: body.y + (lines.length - 1) * body.leading + 28, width: large ? 192 : 184, height: 46 };
   const label = { size: 15.5, weight: "bold" as const };
   const words =
@@ -84,27 +70,35 @@ function hero(size: Size) {
     fill("#cdcdcd", paragraph(lines, left + 1, body.y, body.leading, { size: body.size })) +
     `<rect x="${pill.x}" y="${pill.y}" width="${pill.width}" height="${pill.height}" rx="23" fill="${mint}"/>` +
     fill("#000", text("Ask Me Anything", pill.x + (pill.width - textWidth("Ask Me Anything", label)) / 2, pill.y + 28.5, label));
-  save(`hero-${size}`, "Mihir Belose", width, height, large ? [left - 8, 452] : undefined, [hole(center.x, center.y, center.r * 0.93, large ? 2400 : 1800), { body: words }, robbery], ["top"]);
-  return robbery.seconds;
+  save(`hero-${size}`, "Mihir Belose", width, height, large ? [left - 8, 452] : undefined, [hole(center.x, center.y, center.r * 0.93, large ? 2400 : 1800), { body: words }], ["top"]);
 }
 
-function project(file: string, title: string, about: string, link: string, shape: typeof camera | typeof globe, side: "left" | "right", size: Size) {
+function logo(file: string, x: number, y: number, size: number): Art {
+  const image = readFileSync(new URL(`./logos/${file}.webp`, import.meta.url)).toString("base64");
+  const square = `x="${x}" y="${y}" width="${size}" height="${size}"`;
+  const rx = round(size * 0.22);
+  return {
+    defs: `<clipPath id="tile"><rect ${square} rx="${rx}"/></clipPath>`,
+    body: `<image ${square} clip-path="url(#tile)" href="data:image/webp;base64,${image}"/><rect ${square} rx="${rx}" fill="none" stroke="#fff" stroke-opacity=".16"/>`,
+  };
+}
+
+function project(file: string, title: string, about: string, link: string, side: "left" | "right", size: Size) {
   const large = size === "large";
-  const [width, height] = large ? [846, 330] : [380, 480];
-  const radius = shape === camera ? (large ? 126 : 96) : large ? 134 : 118;
-  const drop = shape === camera ? radius * 0.08 : 0;
-  const center = large ? { x: side === "left" ? 204 : 646, y: height / 2 } : { x: 190, y: shape === camera ? 142 : 150 };
-  const left = large ? (side === "left" ? 412 : 44) : 24;
-  const lines = wrap(about, large ? 39 : 35);
-  const top = large ? height / 2 - (lines.length * 26 + 40) / 2 : 316;
+  const [width, height] = large ? [846, 290] : [380, 374];
+  const left = large ? (side === "left" ? 326 : 44) : 24;
   const style = { size: large ? 16 : 15 };
-  const last = top + 42 + lines.length * 26 + 12;
+  const leading = large ? 26 : 24.5;
+  const lines = wrap(about, large ? 44 : 35);
+  const top = large ? 100 : 196;
+  const last = top + 42 + lines.length * leading + 12;
   const words =
     fill("#fff", text(title, left, top, { size: large ? 36 : 32, tracking: -0.025 })) +
-    fill("#cdcdcd", paragraph(lines, left + 1, top + 42, large ? 26 : 24.5, style)) +
+    fill("#cdcdcd", paragraph(lines, left + 1, top + 42, leading, style)) +
     fill(mint, text(link, left + 1, last, style)) +
     fill(mint, text("→", left + 1 + textWidth(`${link} `, style), last, style), ' class="go"');
-  save(`${file}-${size}`, title, width, height, large ? [left - 8, left + 390] : undefined, [shape(center.x, center.y + drop, radius), nudge, { body: words }]);
+  const tile = large ? logo(file, side === "left" ? 64 : 572, 40, 210) : logo(file, 24, 28, 112);
+  save(`${file}-${size}`, title, width, height, large ? [left - 8, left + 450] : undefined, [tile, nudge, { body: words }]);
 }
 
 function video(size: Size) {
@@ -133,9 +127,9 @@ function social(name: string, size: Size, corners: Corner[]) {
 }
 
 for (const size of ["large", "small"] as const) {
-  console.log(`${size} heist lasts ${round(hero(size))}s`);
-  project("mirage-capture", "Mirage Capture", "Use an iPhone as a wireless camera, an iPad as a monitor and a Mac as your video studio.", "miragecapture.app", camera, "left", size);
-  project("heyday-news", "HeyDay News", "An AI newsroom that turns sources into cited reports, narrated broadcasts and short videos.", "heyday.news", globe, "right", size);
+  hero(size);
+  project("mirage-capture", "Mirage Capture", "Use an iPhone as a wireless camera, an iPad as a monitor and a Mac as your video studio.", "miragecapture.app", "left", size);
+  project("heyday-news", "HeyDay News", "An AI newsroom that turns sources into cited reports, narrated broadcasts and short videos.", "heyday.news", "right", size);
   video(size);
   social("youtube", size, ["left"]);
   social("x", size, []);

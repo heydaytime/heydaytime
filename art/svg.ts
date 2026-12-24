@@ -31,19 +31,6 @@ export function wrap(words: string, columns: number) {
 export const paragraph = (lines: string[], x: number, y: number, leading: number, style: Style) =>
   lines.map((line, i) => text(line, x, y + i * leading, style)).join("");
 
-/** Zero-length strokes with round caps: the smallest way to write a field of dots. */
-export function dots(points: [number, number][]) {
-  let [px, py] = [0, 0];
-  return [...points]
-    .sort((a, b) => a[1] - b[1] || a[0] - b[0])
-    .map(([x, y], i) => {
-      const [dx, dy] = [Math.round(x) - px, Math.round(y) - py];
-      [px, py] = [px + dx, py + dy];
-      return `${i ? "m" : "M"}${dx}${dy < 0 ? "" : " "}${dy}h0`;
-    })
-    .join("");
-}
-
 export const round = (value: number, digits = 2) => String(Number(value.toFixed(digits)));
 
 export function randomFrom(seed: number) {
